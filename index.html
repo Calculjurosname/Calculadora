@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Juros Compostos Pro</title>
+  <style>
+    :root { --primary: #2563eb; --bg: #f8fafc; --card: #ffffff; --text: #1e293b; }
+    body { font-family: -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 16px; }
+    .container { max-width: 600px; margin: 0 auto; }
+    .card { background: var(--card); padding: 20px; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.07); margin-bottom: 16px; }
+    h1 { font-size: 1.35rem; margin-top: 0; text-align: center; }
+    h2 { font-size: 1.05rem; margin-top: 0; margin-bottom: 12px; }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
+    input, select { width: 100%; padding: 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; box-sizing: border-box; background: #fff; }
+    .row { display: flex; gap: 10px; }
+    .row > div { flex: 1; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    button.btn-primary { width: 100%; padding: 14px; background: var(--primary); color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 6px; }
+    details { background: #eff6ff; border: 1px dashed #93c5fd; border-radius: 8px; padding: 10px; margin-bottom: 14px; }
+    summary { font-size: 0.9rem; font-weight: 600; color: #1d4ed8; cursor: pointer; text-align: center; list-style: none; }
+    .meses-grid { margin-top: 12px; background: #f8fafc; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0; }
+    .mes-item label { font-size: 0.78rem; color: #475569; }
+    .mes-item input { padding: 8px; font-size: 0.88rem; }
+    .resumo { display: grid; grid-template-columns: 1fr; gap: 10px; text-align: center; }
+    .resumo-item { background: #f1f5f9; padding: 12px; border-radius: 8px; }
+    .resumo-item span { display: block; font-size: 0.82rem; color: #64748b; }
+    .resumo-item strong { font-size: 1.2rem; color: var(--primary); }
+    .paletas { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .paleta-btn { padding: 6px 10px; border-radius: 20px; border: 1px solid #cbd5e1; font-size: 0.78rem; font-weight: 600; cursor: pointer; background: #fff; }
+    .color-picker { height: 40px; padding: 3px; cursor: pointer; }
+    .canvas-container { border-radius: 10px; overflow: hidden; padding: 8px; border: 1px solid #e2e8f0; }
+    canvas { width: 100%; height: 270px; display: block; }
+    .legenda { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; font-size: 0.82rem; margin-top: 10px; }
+    .legenda-item { display: flex; align-items: center; gap: 5px; }
+    .bolinha { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 8px; }
+    th, td { padding: 8px 6px; text-align: right; border-bottom: 1px solid #e2e8f0; }
+    th:first-child, td:first-child { text-align: center; }
+    .table-wrapper { max-height: 300px; overflow-y: auto; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="card">
+    <h1>📊 Calculadora de Juros Compostos</h1>
+    <div class="row form-group">
+      <div>
+        <label>💰 Valor Inicial (R$)</label>
+        <input type="number" id="inicial" value="1000" step="0.01">
+      </div>
+      <div>
+        <label>📅 Aporte Padrão (R$)</label>
+        <input type="number" id="mensal" value="300" step="0.01">
+      </div>
+    </div>
+    <details>
+      <summary>⚙️ Personalizar aportes por mês (13º, Férias, PIS) ▼</summary>
+      <div class="meses-grid">
+        <p style="font-size:0.78rem; color:#64748b; margin-top:0; margin-bottom:10px;">Preencha apenas os meses diferentes. Os vazios usarão o Aporte Padrão.</p>
+        <div class="grid-3">
+          <div class="mes-item"><label>Jan (Mês 1)</label><input type="number" id="m1" placeholder="Padrão"></div>
+          <div class="mes-item"><label>Fev (Mês 2)</label><input type="number" id="m2" placeholder="Padrão"></div>
+          <div class="mes-item"><label>Mar (Mês 3)</label><input type="number" id="m3" placeholder="Padrão"></div>
+          <div class="mes-item"><label>Abr (Mês 4)</label><input type="number" id="m4" placeholder="Padrão"></div>
+          <div class="mes-item"><label>Mai (Mês 5)</label><input type="number" id="m5" placeholder="Padrão"></div>
+          <div class="mes-item"><label>Jun (Mês 6)</label><input type="number" id="m6" placeholder="Padrão"></div>
+          <div class="mes-item"><label>Jul (Mês 7)</label><input type="number" id="m7" placeholder="Padrão"></div>
+          <div class="mes-item"><label>Ago (Mês 8)</label><input type="number" id="m8" placeholder="Padrão"></div>
+          <div class="mes-item"><label>Set (Mês 9)</label><input type="number" id="m9" placeholder="Padrão"></div>
+          <div class="mes-item"><label>Out (Mês 10)</label><input type="number" id="m10" placeholder="Padrão"></div>
+          <div class="mes-item"><label>Nov (Mês 11)</label><input type="number" id="m11" placeholder="Padrão"></div>
+          <div class="mes-item"><label>Dez (Mês 12)</label><input type="number" id="m12" placeholder="Ex: 1500"></div>
+        </div>
+      </div>
+    </details>
+    <div class="row form-group">
+      <div>
+        <label>📈 Taxa de Juros (%)</label>
+        <input type="number" id="taxa" value="1" step="0.01">
+      </div>
+      <div>
+        <label>Tipo de Taxa</label>
+        <select id="tipoTaxa">
+          <option value="mensal">Mensal</option>
+          <option value="anual">Anual</option>
+        </select>
+      </div>
+    </div>
+    <div class="row form-group">
+      <div>
+        <label>⏳ Período</label>
+        <input type="number" id="periodo" value="24">
+      </div>
+      <div>
+        <label>Unidade</label>
+        <select id="unidadePeriodo">
+          <option value="meses">Meses</option>
+          <option value="anos">Anos</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="calcular()">Calcular Evolução</button>
+  </div>
+  <div class="card resumo">
+    <div class="resumo-item">
+      <span>🏆 Valor Total Final</span>
+      <strong id="totalFinal">R$ 0,00</strong>
+    </div>
+    <div class="row">
+      <div class="resumo-item" style="flex:1">
+        <span>💼 Total Investido</span>
+        <strong id="totalInvestido" style="color:#334155">R$ 0,00</strong>
+      </div>
+      <div class="resumo-item" style="flex:1">
+        <span>🚀 Total em Juros</span>
+        <strong id="totalJuros" style="color:#16a34a">R$ 0,00</strong>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>🎨 Gráficos e Cores Personalizáveis</h2>
+    <div class="form-group">
+      <label>Modelo de Gráfico</label>
+      <select id="tipoGrafico" onchange="calcular()">
+        <option value="area">📉 Linha com Área Preenchida</option>
+        <option value="line">📈 Linha Simples (Traço Limpo)</option>
+        <option value="bar">📊 Barras Empilhadas (Investido + Juros)</option>
+        <option value="donut">🍩 Rosca / Pizza (Proporção Final)</option>
+      </select>
+    </div>
+    <label>Paletas Rápidas</label>
+    <div class="paletas">
+      <button type="button" class="paleta-btn" onclick="aplicarPaleta('#2563eb','#64748b','#16a34a','#ffffff')">🔵 Padrão</button>
+      <button type="button" class="paleta-btn" onclick="aplicarPaleta('#059669','#94a3b8','#f59e0b','#ffffff')">🟢 Esmeralda</button>
+      <button type="button" class="paleta-btn" onclick="aplicarPaleta('#820ad1','#a8a29e','#10b981','#ffffff')">🟣 Roxo</button>
+      <button type="button" class="paleta-btn" onclick="aplicarPaleta('#38bdf8','#94a3b8','#4ade80','#0f172a')">🌙 Modo Escuro</button>
+      <button type="button" class="paleta-btn" onclick="aplicarPaleta('#e11d48','#64748b','#fb923c','#fff1f2')">🌸 Coral</button>
+    </div>
+    <div class="grid-2 form-group">
+      <div>
+        <label>Linha / Total Acumulado</label>
+        <input type="color" id="corTotal" value="#2563eb" class="color-picker" onchange="calcular()">
+      </div>
+      <div>
+        <label>Valor Investido</label>
+        <input type="color" id="corInvestido" value="#64748b" class="color-picker" onchange="calcular()">
+      </div>
+      <div>
+        <label>Juros Ganhos (Barras/Pizza)</label>
+        <input type="color" id="corJuros" value="#16a34a" class="color-picker" onchange="calcular()">
+      </div>
+      <div>
+        <label>Fundo do Gráfico</label>
+        <input type="color" id="corFundo" value="#ffffff" class="color-picker" onchange="calcular()">
+      </div>
+    </div>
+    <div class="canvas-container" id="canvasBox" style="background:#ffffff">
+      <canvas id="grafico" width="600" height="330"></canvas>
+    </div>
+    <div class="legenda" id="legendaBox"></div>
+  </div>
+  <div class="card">
+    <h2>📋 Evolução Mês a Mês</h2>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Mês</th><th>Aporte</th><th>Juros</th><th>Total</th></tr>
+        </thead>
+        <tbody id="tabelaCorpo"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+  var nomesMeses = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  function aplicarPaleta(cTotal, cInv, cJuros, cFundo) {
+    document.getElementById('corTotal').value = cTotal;
+    document.getElementById('corInvestido').value = cInv;
+    document.getElementById('corJuros').value = cJuros;
+    document.getElementById('corFundo').value = cFundo;
+    calcular();
+  }
+  function formatarMoeda(valor) {
+    return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+  function addLegenda(container, cor, texto) {
+    var item = document.createElement('span');
+    item.className = 'legenda-item';
+    var dot = document.createElement('i');
+    dot.className = 'bolinha';
+    dot.style.background = cor;
+    item.appendChild(dot);
+    item.appendChild(document.createTextNode(' ' + texto));
+    container.appendChild(item);
+  }
+  function calcular() {
+    var inicial = parseFloat(document.getElementById('inicial').value) || 0;
+    var mensalPadrao = parseFloat(document.getElementById('mensal').value) || 0;
+    var taxa = (parseFloat(document.getElementById('taxa').value) || 0) / 100;
+    var tipoTaxa = document.getElementById('tipoTaxa').value;
+    var periodo = parseInt(document.getElementById('periodo').value) || 0;
+    var unidadePeriodo = document.getElementById('unidadePeriodo').value;
+    if (tipoTaxa === 'anual') taxa = Math.pow(1 + taxa, 1 / 12) - 1;
+    if (unidadePeriodo === 'anos') periodo = periodo * 12;
+    if (periodo < 1) periodo = 1;
+    var aportesPers = new Array(12);
+    for (var i = 0; i < 12; i++) {
+      var val = document.getElementById('m' + (i + 1)).value;
+      aportesPers[i] = val !== '' ? parseFloat(val) : null;
+    }
+    var saldo = inicial;
+    var investido = inicial;
+    var dadosTotal = [inicial];
+    var dadosInvestido = [inicial];
+    var tabela = document.getElementById('tabelaCorpo');
+    tabela.innerHTML = '';
+    for (var m = 1; m <= periodo; m++) {
+      var idx = (m - 1) % 12;
+      var aporteMes = aportesPers[idx] !== null ? aportesPers[idx] : mensalPadrao;
+      var jurosMes = saldo * taxa;
+      saldo += jurosMes + aporteMes;
+      investido += aporteMes;
+      dadosTotal.push(saldo);
+      dadosInvestido.push(investido);
+      var tr = document.createElement('tr');
+      var td1 = document.createElement('td');
+      td1.textContent = m + ' (' + nomesMeses[idx] + ')';
+      var td2 = document.createElement('td');
+      td2.textContent = formatarMoeda(aporteMes);
+      var td3 = document.createElement('td');
+      td3.textContent = formatarMoeda(jurosMes);
+      var td4 = document.createElement('td');
+      var b = document.createElement('strong');
+      b.textContent = formatarMoeda(saldo);
+      td4.appendChild(b);
+      tr.appendChild(td1);
+      tr.appendChild(td2);
+      tr.appendChild(td3);
+      tr.appendChild(td4);
+      tabela.appendChild(tr);
+    }
+    var totalJuros = saldo - investido;
+    document.getElementById('totalFinal').innerText = formatarMoeda(saldo);
+    document.getElementById('totalInvestido').innerText = formatarMoeda(investido);
+    document.getElementById('totalJuros').innerText = formatarMoeda(totalJuros);
+    desenharGrafico(dadosTotal, dadosInvestido, inicial, investido - inicial, totalJuros);
+  }
+  function desenharGrafico(dadosTotal, dadosInvestido, vInicial, vAportes, vJuros) {
+    var canvas = document.getElementById('grafico');
+    var ctx = canvas.getContext('2d');
+    var tipo = document.getElementById('tipoGrafico').value;
+    var corTotal = document.getElementById('corTotal').value;
+    var corInv = document.getElementById('corInvestido').value;
+    var corJuros = document.getElementById('corJuros').value;
+    var corFundo = document.getElementById('corFundo').value;
+    document.getElementById('canvasBox').style.background = corFundo;
+    var isEscuro = corFundo.toLowerCase() === '#0f172a' || corFundo.toLowerCase() === '#000000';
+    var corTexto = isEscuro ? '#cbd5e1' : '#64748b';
+    var corGrade = isEscuro ? '#334155' : '#e2e8f0';
+    var w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    var legenda = document.getElementById('legendaBox');
+    legenda.innerHTML = '';
+    if (tipo === 'donut') {
+      var totalGeral = Math.max(vInicial + vAportes + vJuros, 1);
+      var fatias = [
+        { label: 'Inicial', valor: vInicial, cor: corTotal },
+        { label: 'Aportes', valor: vAportes, cor: corInv },
+        { label: 'Juros', valor: vJuros, cor: corJuros }
+      ];
+      var cx = w / 2, cy = h / 2, raioExt = 125, raioInt = 68;
+      var angulo = -Math.PI / 2;
+      for (var k = 0; k < fatias.length; k++) {
+        var f = fatias[k];
+        if (f.valor > 0) {
+          var angFatia = (f.valor / totalGeral) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, raioExt, angulo, angulo + angFatia);
+          ctx.arc(cx, cy, raioInt, angulo + angFatia, angulo, true);
+          ctx.closePath();
+          ctx.fillStyle = f.cor;
+          ctx.fill();
+          angulo += angFatia;
+        }
+        addLegenda(legenda, f.cor, f.label + ' (' + Math.round((f.valor / totalGeral) * 100) + '%)');
+      }
+      ctx.fillStyle = isEscuro ? '#ffffff' : '#1e293b';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Total Final', cx, cy - 6);
+      ctx.font = 'bold 15px sans-serif';
+      ctx.fillText(formatarMoeda(vInicial + vAportes + vJuros), cx, cy + 16);
+      return;
+    }
+    var padL = 78, padR = 20, padT = 20, padB = 35;
+    var areaW = w - padL - padR, areaH = h - padT - padB;
+    var maxVal = Math.max.apply(null, dadosTotal.concat([10]));
+    var totalPontos = dadosTotal.length;
+    ctx.strokeStyle = corGrade;
+    ctx.fillStyle = corTexto;
+    ctx.font = '13px sans-serif';
+    ctx.textAlign = 'right';
+    for (var i = 0; i <= 4; i++) {
+      var y = padT + (areaH * i) / 4;
+      var val = maxVal * (1 - i / 4);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+      ctx.fillText('R$ ' + Math.round(val).toLocaleString('pt-BR'), padL - 8, y + 4);
+    }
+    ctx.textAlign = 'center';
+    var passoX = Math.max(1, Math.floor((totalPontos - 1) / 5));
+    for (var i = 0; i < totalPontos; i += passoX) {
+      var x = padL + (areaW * i) / Math.max(1, totalPontos - 1);
+      ctx.fillText('M' + i, x, h - 10);
+    }
+    if (tipo === 'bar') {
+      var larguraGrupo = areaW / totalPontos;
+      var larguraBarra = Math.max(3, larguraGrupo * 0.68);
+      for (var i = 0; i < totalPontos; i++) {
+        var x = padL + i * larguraGrupo + (larguraGrupo - larguraBarra) / 2;
+        var hInv = (dadosInvestido[i] / maxVal) * areaH;
+        var hJuros = ((dadosTotal[i] - dadosInvestido[i]) / maxVal) * areaH;
+        ctx.fillStyle = corInv;
+        ctx.fillRect(x, padT + areaH - hInv, larguraBarra, hInv);
+        ctx.fillStyle = corJuros;
+        ctx.fillRect(x, padT + areaH - hInv - hJuros, larguraBarra, hJuros);
+      }
+      addLegenda(legenda, corInv, 'Total Investido');
+      addLegenda(legenda, corJuros, 'Juros Ganhos');
+    } else {
+      if (tipo === 'area') {
+        ctx.beginPath();
+        ctx.moveTo(padL, padT + areaH);
+        for (var i = 0; i < totalPontos; i++) {
+          var x = padL + (areaW * i) / Math.max(1, totalPontos - 1);
+          var y = padT + areaH - (dadosTotal[i] / maxVal) * areaH;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(padL + areaW, padT + areaH);
+        ctx.closePath();
+        ctx.fillStyle = corTotal + '28';
+        ctx.fill();
+      }
+      ctx.beginPath();
+      for (var i = 0; i < totalPontos; i++) {
+        var x = padL + (areaW * i) / Math.max(1, totalPontos - 1);
+        var y = padT + areaH - (dadosTotal[i] / maxVal) * areaH;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = corTotal;
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+      ctx.beginPath();
+      for (var i = 0; i < totalPontos; i++) {
+        var x = padL + (areaW * i) / Math.max(1, totalPontos - 1);
+        var y = padT + areaH - (dadosInvestido[i] / maxVal) * areaH;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = corInv;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      addLegenda(legenda, corTotal, 'Total Acumulado');
+      addLegenda(legenda, corInv, 'Valor Investido');
+    }
+  }
+  calcular();
+</script>
+</body>
+</html>
