@@ -31,8 +31,12 @@
     .paletas { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
     .paleta-btn { padding: 6px 10px; border-radius: 20px; border: 1px solid #cbd5e1; font-size: 0.78rem; font-weight: 600; cursor: pointer; background: #fff; }
     .color-picker { height: 40px; padding: 3px; cursor: pointer; }
-    .canvas-container { border-radius: 10px; overflow: hidden; padding: 8px; border: 1px solid #e2e8f0; }
-    canvas { width: 100%; height: 270px; display: block; }
+    .tooltip-box { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; margin-bottom: 10px; font-size: 0.82rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+    .tooltip-box div { flex: 1; min-width: 110px; }
+    .tooltip-box span { display: block; color: #64748b; font-size: 0.75rem; }
+    .tooltip-box strong { color: #0f172a; font-size: 0.9rem; }
+    .canvas-container { border-radius: 10px; overflow: hidden; padding: 8px; border: 1px solid #e2e8f0; touch-action: none; }
+    canvas { width: 100%; height: 270px; display: block; cursor: crosshair; }
     .legenda { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; font-size: 0.82rem; margin-top: 10px; }
     .legenda-item { display: flex; align-items: center; gap: 5px; }
     .bolinha { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
@@ -157,6 +161,12 @@
         <input type="color" id="corFundo" value="#ffffff" class="color-picker" onchange="calcular()">
       </div>
     </div>
+    <div class="tooltip-box" id="tooltipBox">
+      <div><span>👆 Arraste no gráfico</span><strong id="ttMes">Mês Final</strong></div>
+      <div><span>Total Acumulado</span><strong id="ttTotal" style="color:#2563eb">R$ 0,00</strong></div>
+      <div><span>Investido</span><strong id="ttInv">R$ 0,00</strong></div>
+      <div><span>Juros</span><strong id="ttJuros" style="color:#16a34a">R$ 0,00</strong></div>
+    </div>
     <div class="canvas-container" id="canvasBox" style="background:#ffffff">
       <canvas id="grafico" width="600" height="330"></canvas>
     </div>
@@ -176,6 +186,7 @@
 </div>
 <script>
   var nomesMeses = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  var estadoGrafico = { total: [], inv: [], inicial: 0, aportes: 0, juros: 0, idxAtivo: -1 };
   function aplicarPaleta(cTotal, cInv, cJuros, cFundo) {
     document.getElementById('corTotal').value = cTotal;
     document.getElementById('corInvestido').value = cInv;
@@ -196,6 +207,17 @@
     item.appendChild(document.createTextNode(' ' + texto));
     container.appendChild(item);
   }
+  function atualizarPainelToque(idx) {
+    if (idx < 0 || idx >= estadoGrafico.total.length) return;
+    var mesTexto = idx === 0 ? 'Início (Mês 0)' : 'Mês ' + idx + ' (' + nomesMeses[(idx - 1) % 12] + ')';
+    var tot = estadoGrafico.total[idx];
+    var inv = estadoGrafico.inv[idx];
+    document.getElementById('ttMes').innerText = mesTexto;
+    document.getElementById('ttTotal').innerText = formatarMoeda(tot);
+    document.getElementById('ttTotal').style.color = document.getElementById('corTotal').value;
+    document.getElementById('ttInv').innerText = formatarMoeda(inv);
+    document.getElementById('ttJuros').innerText = formatarMoeda(tot - inv);
+  }
   function calcular() {
     var inicial = parseFloat(document.getElementById('inicial').value) || 0;
     var mensalPadrao = parseFloat(document.getElementById('mensal').value) || 0;
@@ -206,10 +228,10 @@
     if (tipoTaxa === 'anual') taxa = Math.pow(1 + taxa, 1 / 12) - 1;
     if (unidadePeriodo === 'anos') periodo = periodo * 12;
     if (periodo < 1) periodo = 1;
-    var aportesPers = new Array(12);
+    var aportesPers = [];
     for (var i = 0; i < 12; i++) {
       var val = document.getElementById('m' + (i + 1)).value;
-      aportesPers[i] = val !== '' ? parseFloat(val) : null;
+      aportesPers.push(val !== '' ? parseFloat(val) : null);
     }
     var saldo = inicial;
     var investido = inicial;
@@ -246,9 +268,17 @@
     document.getElementById('totalFinal').innerText = formatarMoeda(saldo);
     document.getElementById('totalInvestido').innerText = formatarMoeda(investido);
     document.getElementById('totalJuros').innerText = formatarMoeda(totalJuros);
-    desenharGrafico(dadosTotal, dadosInvestido, inicial, investido - inicial, totalJuros);
+    estadoGrafico = { total: dadosTotal, inv: dadosInvestido, inicial: inicial, aportes: investido - inicial, juros: totalJuros, idxAtivo: dadosTotal.length - 1 };
+    atualizarPainelToque(estadoGrafico.idxAtivo);
+    desenharGrafico();
   }
-  function desenharGrafico(dadosTotal, dadosInvestido, vInicial, vAportes, vJuros) {
+  function desenharGrafico() {
+    var dadosTotal = estadoGrafico.total;
+    var dadosInvestido = estadoGrafico.inv;
+    var vInicial = estadoGrafico.inicial;
+    var vAportes = estadoGrafico.aportes;
+    var vJuros = estadoGrafico.juros;
+    var idxAtivo = estadoGrafico.idxAtivo;
     var canvas = document.getElementById('grafico');
     var ctx = canvas.getContext('2d');
     var tipo = document.getElementById('tipoGrafico').value;
@@ -327,6 +357,12 @@
         ctx.fillStyle = corJuros;
         ctx.fillRect(x, padT + areaH - hInv - hJuros, larguraBarra, hJuros);
       }
+      if (idxAtivo >= 0 && idxAtivo < totalPontos) {
+        var xSel = padL + idxAtivo * larguraGrupo + larguraGrupo / 2;
+        ctx.strokeStyle = isEscuro ? '#ffffff' : '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(xSel, padT); ctx.lineTo(xSel, padT + areaH); ctx.stroke();
+      }
       addLegenda(legenda, corInv, 'Total Investido');
       addLegenda(legenda, corJuros, 'Juros Ganhos');
     } else {
@@ -361,11 +397,3 @@
       ctx.strokeStyle = corInv;
       ctx.lineWidth = 2.5;
       ctx.stroke();
-      addLegenda(legenda, corTotal, 'Total Acumulado');
-      addLegenda(legenda, corInv, 'Valor Investido');
-    }
-  }
-  calcular();
-</script>
-</body>
-</html>
