@@ -73,9 +73,20 @@
         </div>
       </div>
     </details>
-    <div class="row fg">
-      <div><label>📈 Taxa (%)</label><input type="number" id="tax" value="1" step="0.01"></div>
-      <div><label>Tipo de Taxa</label><select id="ttax"><option value="m">Mensal</option><option value="a">Anual</option></select></div>
+        <div class="fg">
+      <label>📊 Indexador / Rentabilidade</label>
+      <select id="idxt" onchange="mudaIdx()"><option value="fix">Taxa Manual (%)</option><option value="cdi">% do CDI / Selic</option><option value="ipca">IPCA + Taxa (% a.a.)</option><option value="poup">Poupança</option></select>
+    </div>
+    <div id="bbase" class="fg" style="display:none;background:#f1f5f9;padding:8px 10px;border-radius:8px;font-size:.82rem">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <span id="lbase" style="font-weight:700;color:#475569">CDI / Selic Base (% a.a.):</span>
+        <input type="number" id="vbase" value="11.15" step="0.01" oninput="calc()" style="width:90px;padding:6px">
+      </div>
+      <div id="teq" style="color:#2563eb;font-weight:700;margin-top:4px"></div>
+    </div>
+    <div class="row fg" id="ltaxrow">
+      <div><label id="ltax">📈 Taxa (%)</label><input type="number" id="tax" value="1" step="0.01"></div>
+      <div id="cttax"><label>Tipo de Taxa</label><select id="ttax"><option value="m">ao mês</option><option value="a">ao ano</option></select></div>
     </div>
     <div class="row fg">
       <div><label>⏳ Período</label><input type="number" id="per" value="24"></div>
@@ -133,7 +144,16 @@
 <script>
   function masc(el){var v=el.value.replace(/\D/g,'');el.value=v?(parseInt(v,10)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'';}
 function ler(id){var v=document.getElementById(id).value;return v?parseFloat(v.replace(/\./g,'').replace(',','.'))||0:0;}
-  
+  function mudaIdx(){
+  var id=document.getElementById('idxt').value,bb=document.getElementById('bbase'),lr=document.getElementById('ltaxrow'),ct=document.getElementById('cttax'),lt=document.getElementById('ltax'),lb=document.getElementById('lbase'),vb=document.getElementById('vbase'),tx=document.getElementById('tax');
+  bb.style.display=(id==='cdi'||id==='ipca')?'block':'none';
+  lr.style.display=(id==='poup')?'none':'grid';
+  ct.style.display=(id==='fix')?'block':'none';
+  if(id==='fix'){lt.innerText='📈 Taxa (%)';tx.value=1;}
+  if(id==='cdi'){lt.innerText='📈 % do CDI / Selic';lb.innerText='CDI / Selic Base (% a.a.):';vb.value=11.15;tx.value=100;}
+  if(id==='ipca'){lt.innerText='📈 Taxa Extra (% a.a.)';lb.innerText='IPCA Base (% a.a.):';vb.value=4.50;tx.value=6;}
+  calc();
+}
 var nm=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 var st={t:[],i:[],ini:0,ap:0,ju:0,idx:0};
 function pal(a,b,c,d){
@@ -160,9 +180,12 @@ function updTT(k){
 function calc(){
     var ini=ler('ini');
     var men=ler('men');
-  var tax=(parseFloat(document.getElementById('tax').value)||0)/100;
+    var id=document.getElementById('idxt').value,vIn=parseFloat(document.getElementById('tax').value)||0,vBs=parseFloat(document.getElementById('vbase').value)||0,tax=0,teq=document.getElementById('teq');
+  if(id==='fix'){tax=vIn/100;if(document.getElementById('ttax').value==='a')tax=Math.pow(1+tax,1/12)-1;}
+  if(id==='cdi'){var tAn=(vBs/100)*(vIn/100);tax=Math.pow(1+tAn,1/12)-1;teq.innerText='Taxa equivalente: '+(tax*100).toFixed(2).replace('.',',')+'% ao mês ('+(tAn*100).toFixed(2).replace('.',',')+'% a.a.)';}
+  if(id==='ipca'){var tAn=((1+vBs/100)*(1+vIn/100))-1;tax=Math.pow(1+tAn,1/12)-1;teq.innerText='Taxa equivalente: '+(tax*100).toFixed(2).replace('.',',')+'% ao mês ('+(tAn*100).toFixed(2).replace('.',',')+'% a.a.)';}
+  if(id==='poup'){tax=0.0055;}
   var per=parseInt(document.getElementById('per').value)||1;
-  if(document.getElementById('ttax').value==='a')tax=Math.pow(1+tax,1/12)-1;
   if(document.getElementById('uper').value==='a')per*=12;
   var ap=[];
     for(var j=1;j<=12;j++){ap.push(ler('m'+j));}
