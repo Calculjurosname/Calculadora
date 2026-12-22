@@ -230,7 +230,8 @@ function draw(){
     for(var i=0;i<n;i++){
       var x=pL+i*wg+(wg-wb)/2,hi=(st.i[i]/mx)*aH,hj=((st.t[i]-st.i[i])/mx)*aH;
       if(tp==='bar'){
-        ctx.fillStyle=ci;ctx.fillRect(x,pT+aH-hi,wb,hi);ctx.fillStyle=cj;ctx.fillRect(x,pT+aH-hi-hj,wb,hj);
+        ctx.fillStyle=ci;ctx.fillRect(x,pT+aH-hi,wb,hi);ctx.fillStyle=cj;ctx.fillRect(x,pT+aH-hi-hj,wb,hj);ctx.fillStyle=ct;ctx.fillRect(x,pT+aH-hi-hj-2,wb,4);
+        
       }else{
         var ht=(st.t[i]/mx)*aH,w3=Math.max(1.5,wb/3);
         ctx.fillStyle=ci;ctx.fillRect(x,pT+aH-hi,w3,hi);
@@ -239,7 +240,7 @@ function draw(){
       }
     }
     var xs=pL+st.idx*wg+wg/2;ctx.strokeStyle=esc?'#fff':'#0f172a';ctx.lineWidth=2;
-    ctx.beginPath();ctx.moveTo(xs,pT);ctx.lineTo(xs,pT+aH);ctx.stroke();
+    if(tp==='bar'){leg(lg,ci,'Investido');leg(lg,cj,'Juros');leg(lg,ct,'Total');}else{leg(lg,ci,'Investido');leg(lg,ct,'Total');leg(lg,cj,'Juros');}
     if(tp==='bar'){leg(lg,ci,'Investido');leg(lg,cj,'Juros');}else{leg(lg,ci,'Investido');leg(lg,ct,'Total');leg(lg,cj,'Juros');}
   }else{
     if(tp==='area'){
