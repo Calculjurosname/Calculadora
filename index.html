@@ -232,9 +232,11 @@ function draw(){
     ctx.fillStyle=ct;ctx.beginPath();ctx.arc(xp,yt,6,0,Math.PI*2);ctx.fill();
     ctx.fillStyle=ci;ctx.beginPath();ctx.arc(xp,yi,5,0,Math.PI*2);ctx.fill();
     leg(lg,ct,'Total');leg(lg,ci,'Investido');
-    ctx.beginPath();for(var i=0;i<n;i++){var x=pL+aW*i/Math.max(1,n-1),y=pT+aH-(st.t[i]/mx)*aH;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+    ctx.beginPath();
+    for(var i=0;i<n;i++){var x=pL+aW*i/Math.max(1,n-1),y=pT+aH-(st.t[i]/mx)*aH;if(i>0&&tp==='step')ctx.lineTo(x,pT+aH-(st.t[i-1]/mx)*aH);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
     ctx.strokeStyle=ct;ctx.lineWidth=3.5;ctx.stroke();
-    ctx.beginPath();for(var i=0;i<n;i++){var x=pL+aW*i/Math.max(1,n-1),y=pT+aH-(st.i[i]/mx)*aH;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+    ctx.beginPath();
+    for(var i=0;i<n;i++){var x=pL+aW*i/Math.max(1,n-1),y=pT+aH-(st.i[i]/mx)*aH;if(i>0&&tp==='step')ctx.lineTo(x,pT+aH-(st.i[i-1]/mx)*aH);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
     ctx.strokeStyle=ci;ctx.lineWidth=2.5;ctx.stroke();
   }
     if(tp==='snow'){
