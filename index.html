@@ -100,6 +100,7 @@
         <option value="bar">📊 Barras Empilhadas</option>
         <option value="donut">🍩 Rosca / Pizza</option>
         <option value="snow">❄️ Bola de Neve (Juros do Mês vs Aporte)</option>
+        <option value="step">🪜 Degraus / Escada (Saltos Mensais)</option>
       </select>
     </div>
     <div class="pal">
@@ -226,15 +227,15 @@ function draw(){
       for(var i=0;i<n;i++)ctx.lineTo(pL+aW*i/Math.max(1,n-1),pT+aH-(st.t[i]/mx)*aH);
       ctx.lineTo(pL+aW,pT+aH);ctx.closePath();ctx.fillStyle=ct+'28';ctx.fill();
     }
-    ctx.beginPath();for(var i=0;i<n;i++){var x=pL+aW*i/Math.max(1,n-1),y=pT+aH-(st.t[i]/mx)*aH;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
-    ctx.strokeStyle=ct;ctx.lineWidth=3.5;ctx.stroke();
-    ctx.beginPath();for(var i=0;i<n;i++){var x=pL+aW*i/Math.max(1,n-1),y=pT+aH-(st.i[i]/mx)*aH;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
-    ctx.strokeStyle=ci;ctx.lineWidth=2.5;ctx.stroke();
     var xp=pL+aW*st.idx/Math.max(1,n-1),yt=pT+aH-(st.t[st.idx]/mx)*aH,yi=pT+aH-(st.i[st.idx]/mx)*aH;
     ctx.strokeStyle=esc?'#94a3b8':'#475569';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(xp,pT);ctx.lineTo(xp,pT+aH);ctx.stroke();
     ctx.fillStyle=ct;ctx.beginPath();ctx.arc(xp,yt,6,0,Math.PI*2);ctx.fill();
     ctx.fillStyle=ci;ctx.beginPath();ctx.arc(xp,yi,5,0,Math.PI*2);ctx.fill();
     leg(lg,ct,'Total');leg(lg,ci,'Investido');
+    ctx.beginPath();for(var i=0;i<n;i++){var x=pL+aW*i/Math.max(1,n-1),y=pT+aH-(st.t[i]/mx)*aH;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+    ctx.strokeStyle=ct;ctx.lineWidth=3.5;ctx.stroke();
+    ctx.beginPath();for(var i=0;i<n;i++){var x=pL+aW*i/Math.max(1,n-1),y=pT+aH-(st.i[i]/mx)*aH;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+    ctx.strokeStyle=ci;ctx.lineWidth=2.5;ctx.stroke();
   }
     if(tp==='snow'){
     var mxS=10;
