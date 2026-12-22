@@ -156,7 +156,7 @@ function updTT(k){
 }
 function calc(){
     var ini=ler('ini');
-  var men=parseFloat(document.getElementById('men').value)||0;
+    var men=ler('men');
   var tax=(parseFloat(document.getElementById('tax').value)||0)/100;
   var per=parseInt(document.getElementById('per').value)||1;
   if(document.getElementById('ttax').value==='a')tax=Math.pow(1+tax,1/12)-1;
