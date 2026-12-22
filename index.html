@@ -162,11 +162,11 @@ function calc(){
   if(document.getElementById('ttax').value==='a')tax=Math.pow(1+tax,1/12)-1;
   if(document.getElementById('uper').value==='a')per*=12;
   var ap=[];
-  for(var j=1;j<=12;j++){var v=document.getElementById('m'+j).value;ap.push(v!==''?parseFloat(v):null);}
+    for(var j=1;j<=12;j++){ap.push(ler('m'+j));}
   var s=ini,iv=ini,dt=[ini],di=[ini],tb=document.getElementById('tb');
   tb.innerHTML='';
   for(var m=1;m<=per;m++){
-    var ix=(m-1)%12,am=ap[ix]!==null?ap[ix]:men,jm=s*tax;
+    var ix=(m-1)%12,am=men+ap[ix],jm=s*tax;
     s+=jm+am;iv+=am;dt.push(s);di.push(iv);
     var tr=document.createElement('tr');
     var c1=document.createElement('td');c1.textContent=m+' ('+nm[ix]+')';
