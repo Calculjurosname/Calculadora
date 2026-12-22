@@ -243,7 +243,7 @@ function draw(){
       var aM=st.i[i]-st.i[i-1];
       if(jM>mxS)mxS=jM;if(aM>mxS)mxS=aM;
     }
-    ctx.clearRect(0,0,w,h);ctx.strokeStyle=cgrd;ctx.fillStyle=ctxt;ctx.font='12px sans-serif';ctx.textAlign='right';
+    ctx.clearRect(0,0,w,h);lg.innerHTML='';ctx.strokeStyle=cgrd;ctx.fillStyle=ctxt;ctx.font='12px sans-serif';ctx.textAlign='right';
     for(var i=0;i<=4;i++){var y=pT+aH*i/4;ctx.beginPath();ctx.moveTo(pL,y);ctx.lineTo(w-pR,y);ctx.stroke();ctx.fillText('R$ '+Math.round(mxS*(1-i/4)).toLocaleString('pt-BR'),pL-6,y+4);}
     ctx.textAlign='center';for(var i=0;i<n;i+=px){ctx.fillText('M'+i,pL+aW*i/Math.max(1,n-1),h-10);}
     var wg=aW/n,wb=Math.max(3,wg*0.6);
