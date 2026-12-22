@@ -3,397 +3,246 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Calculadora de Juros Compostos Pro</title>
+  <title>Calculadora de Juros Compostos</title>
   <style>
     :root { --primary: #2563eb; --bg: #f8fafc; --card: #ffffff; --text: #1e293b; }
-    body { font-family: -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 16px; }
+    body { font-family: sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 14px; }
     .container { max-width: 600px; margin: 0 auto; }
-    .card { background: var(--card); padding: 20px; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.07); margin-bottom: 16px; }
-    h1 { font-size: 1.35rem; margin-top: 0; text-align: center; }
-    h2 { font-size: 1.05rem; margin-top: 0; margin-bottom: 12px; }
-    .form-group { margin-bottom: 14px; }
+    .card { background: var(--card); padding: 18px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 14px; }
+    h1 { font-size: 1.3rem; margin: 0 0 14px; text-align: center; }
+    h2 { font-size: 1.05rem; margin: 0 0 12px; }
+    .fg { margin-bottom: 12px; }
     label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
-    input, select { width: 100%; padding: 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; box-sizing: border-box; background: #fff; }
+    input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; box-sizing: border-box; background: #fff; }
     .row { display: flex; gap: 10px; }
     .row > div { flex: 1; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    button.btn-primary { width: 100%; padding: 14px; background: var(--primary); color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 6px; }
-    details { background: #eff6ff; border: 1px dashed #93c5fd; border-radius: 8px; padding: 10px; margin-bottom: 14px; }
-    summary { font-size: 0.9rem; font-weight: 600; color: #1d4ed8; cursor: pointer; text-align: center; list-style: none; }
-    .meses-grid { margin-top: 12px; background: #f8fafc; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0; }
-    .mes-item label { font-size: 0.78rem; color: #475569; }
-    .mes-item input { padding: 8px; font-size: 0.88rem; }
-    .resumo { display: grid; grid-template-columns: 1fr; gap: 10px; text-align: center; }
-    .resumo-item { background: #f1f5f9; padding: 12px; border-radius: 8px; }
-    .resumo-item span { display: block; font-size: 0.82rem; color: #64748b; }
-    .resumo-item strong { font-size: 1.2rem; color: var(--primary); }
-    .paletas { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    .paleta-btn { padding: 6px 10px; border-radius: 20px; border: 1px solid #cbd5e1; font-size: 0.78rem; font-weight: 600; cursor: pointer; background: #fff; }
-    .color-picker { height: 40px; padding: 3px; cursor: pointer; }
-    .tooltip-box { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; margin-bottom: 10px; font-size: 0.82rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
-    .tooltip-box div { flex: 1; min-width: 110px; }
-    .tooltip-box span { display: block; color: #64748b; font-size: 0.75rem; }
-    .tooltip-box strong { color: #0f172a; font-size: 0.9rem; }
-    .canvas-container { border-radius: 10px; overflow: hidden; padding: 8px; border: 1px solid #e2e8f0; touch-action: none; }
-    canvas { width: 100%; height: 270px; display: block; cursor: crosshair; }
-    .legenda { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; font-size: 0.82rem; margin-top: 10px; }
-    .legenda-item { display: flex; align-items: center; gap: 5px; }
-    .bolinha { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 8px; }
-    th, td { padding: 8px 6px; text-align: right; border-bottom: 1px solid #e2e8f0; }
+    .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .g2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .btn { width: 100%; padding: 13px; background: var(--primary); color: #fff; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; }
+    details { background: #eff6ff; border: 1px dashed #93c5fd; border-radius: 8px; padding: 10px; margin-bottom: 12px; }
+    summary { font-size: 0.88rem; font-weight: 600; color: #1d4ed8; cursor: pointer; text-align: center; list-style: none; }
+    .mgrid { margin-top: 10px; background: #f8fafc; padding: 8px; border-radius: 8px; border: 1px solid #e2e8f0; }
+    .mgrid label { font-size: 0.75rem; }
+    .mgrid input { padding: 6px; font-size: 0.85rem; }
+    .res { display: grid; gap: 8px; text-align: center; }
+    .ritem { background: #f1f5f9; padding: 10px; border-radius: 8px; }
+    .ritem span { display: block; font-size: 0.8rem; color: #64748b; }
+    .ritem strong { font-size: 1.15rem; color: var(--primary); }
+    .pal { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .pbtn { padding: 5px 9px; border-radius: 16px; border: 1px solid #cbd5e1; font-size: 0.75rem; font-weight: 600; cursor: pointer; background: #fff; }
+    .cp { height: 38px; padding: 2px; cursor: pointer; }
+    .tt { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px; margin-bottom: 8px; font-size: 0.8rem; display: flex; flex-wrap: wrap; gap: 6px; }
+    .tt div { flex: 1; min-width: 105px; }
+    .tt span { display: block; color: #64748b; font-size: 0.72rem; }
+    .tt strong { font-size: 0.88rem; }
+    .cbox { border-radius: 8px; overflow: hidden; padding: 6px; border: 1px solid #e2e8f0; touch-action: none; }
+    canvas { width: 100%; height: 260px; display: block; }
+    .leg { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; font-size: 0.8rem; margin-top: 8px; }
+    .leg span { display: flex; align-items: center; gap: 4px; }
+    .dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 6px; }
+    th, td { padding: 7px 4px; text-align: right; border-bottom: 1px solid #e2e8f0; }
     th:first-child, td:first-child { text-align: center; }
-    .table-wrapper { max-height: 300px; overflow-y: auto; }
+    .tw { max-height: 280px; overflow-y: auto; }
   </style>
 </head>
 <body>
 <div class="container">
   <div class="card">
     <h1>📊 Calculadora de Juros Compostos</h1>
-    <div class="row form-group">
-      <div>
-        <label>💰 Valor Inicial (R$)</label>
-        <input type="number" id="inicial" value="1000" step="0.01">
-      </div>
-      <div>
-        <label>📅 Aporte Padrão (R$)</label>
-        <input type="number" id="mensal" value="300" step="0.01">
-      </div>
+    <div class="row fg">
+      <div><label>💰 Valor Inicial (R$)</label><input type="number" id="ini" value="1000" step="0.01"></div>
+      <div><label>📅 Aporte Padrão (R$)</label><input type="number" id="men" value="300" step="0.01"></div>
     </div>
     <details>
       <summary>⚙️ Personalizar aportes por mês (13º, Férias, PIS) ▼</summary>
-      <div class="meses-grid">
-        <p style="font-size:0.78rem; color:#64748b; margin-top:0; margin-bottom:10px;">Preencha apenas os meses diferentes. Os vazios usarão o Aporte Padrão.</p>
-        <div class="grid-3">
-          <div class="mes-item"><label>Jan (Mês 1)</label><input type="number" id="m1" placeholder="Padrão"></div>
-          <div class="mes-item"><label>Fev (Mês 2)</label><input type="number" id="m2" placeholder="Padrão"></div>
-          <div class="mes-item"><label>Mar (Mês 3)</label><input type="number" id="m3" placeholder="Padrão"></div>
-          <div class="mes-item"><label>Abr (Mês 4)</label><input type="number" id="m4" placeholder="Padrão"></div>
-          <div class="mes-item"><label>Mai (Mês 5)</label><input type="number" id="m5" placeholder="Padrão"></div>
-          <div class="mes-item"><label>Jun (Mês 6)</label><input type="number" id="m6" placeholder="Padrão"></div>
-          <div class="mes-item"><label>Jul (Mês 7)</label><input type="number" id="m7" placeholder="Padrão"></div>
-          <div class="mes-item"><label>Ago (Mês 8)</label><input type="number" id="m8" placeholder="Padrão"></div>
-          <div class="mes-item"><label>Set (Mês 9)</label><input type="number" id="m9" placeholder="Padrão"></div>
-          <div class="mes-item"><label>Out (Mês 10)</label><input type="number" id="m10" placeholder="Padrão"></div>
-          <div class="mes-item"><label>Nov (Mês 11)</label><input type="number" id="m11" placeholder="Padrão"></div>
-          <div class="mes-item"><label>Dez (Mês 12)</label><input type="number" id="m12" placeholder="Ex: 1500"></div>
+      <div class="mgrid">
+        <div class="g3">
+          <div><label>Jan (1)</label><input type="number" id="m1" placeholder="Padrão"></div>
+          <div><label>Fev (2)</label><input type="number" id="m2" placeholder="Padrão"></div>
+          <div><label>Mar (3)</label><input type="number" id="m3" placeholder="Padrão"></div>
+          <div><label>Abr (4)</label><input type="number" id="m4" placeholder="Padrão"></div>
+          <div><label>Mai (5)</label><input type="number" id="m5" placeholder="Padrão"></div>
+          <div><label>Jun (6)</label><input type="number" id="m6" placeholder="Padrão"></div>
+          <div><label>Jul (7)</label><input type="number" id="m7" placeholder="Padrão"></div>
+          <div><label>Ago (8)</label><input type="number" id="m8" placeholder="Padrão"></div>
+          <div><label>Set (9)</label><input type="number" id="m9" placeholder="Padrão"></div>
+          <div><label>Out (10)</label><input type="number" id="m10" placeholder="Padrão"></div>
+          <div><label>Nov (11)</label><input type="number" id="m11" placeholder="Padrão"></div>
+          <div><label>Dez (12)</label><input type="number" id="m12" placeholder="Ex: 1500"></div>
         </div>
       </div>
     </details>
-    <div class="row form-group">
-      <div>
-        <label>📈 Taxa de Juros (%)</label>
-        <input type="number" id="taxa" value="1" step="0.01">
-      </div>
-      <div>
-        <label>Tipo de Taxa</label>
-        <select id="tipoTaxa">
-          <option value="mensal">Mensal</option>
-          <option value="anual">Anual</option>
-        </select>
-      </div>
+    <div class="row fg">
+      <div><label>📈 Taxa (%)</label><input type="number" id="tax" value="1" step="0.01"></div>
+      <div><label>Tipo de Taxa</label><select id="ttax"><option value="m">Mensal</option><option value="a">Anual</option></select></div>
     </div>
-    <div class="row form-group">
-      <div>
-        <label>⏳ Período</label>
-        <input type="number" id="periodo" value="24">
-      </div>
-      <div>
-        <label>Unidade</label>
-        <select id="unidadePeriodo">
-          <option value="meses">Meses</option>
-          <option value="anos">Anos</option>
-        </select>
-      </div>
+    <div class="row fg">
+      <div><label>⏳ Período</label><input type="number" id="per" value="24"></div>
+      <div><label>Unidade</label><select id="uper"><option value="m">Meses</option><option value="a">Anos</option></select></div>
     </div>
-    <button class="btn-primary" onclick="calcular()">Calcular Evolução</button>
+    <button class="btn" onclick="calc()">Calcular Evolução</button>
   </div>
-  <div class="card resumo">
-    <div class="resumo-item">
-      <span>🏆 Valor Total Final</span>
-      <strong id="totalFinal">R$ 0,00</strong>
-    </div>
+  <div class="card res">
+    <div class="ritem"><span>🏆 Valor Total Final</span><strong id="tfin">R$ 0,00</strong></div>
     <div class="row">
-      <div class="resumo-item" style="flex:1">
-        <span>💼 Total Investido</span>
-        <strong id="totalInvestido" style="color:#334155">R$ 0,00</strong>
-      </div>
-      <div class="resumo-item" style="flex:1">
-        <span>🚀 Total em Juros</span>
-        <strong id="totalJuros" style="color:#16a34a">R$ 0,00</strong>
-      </div>
+      <div class="ritem"><span>💼 Total Investido</span><strong id="tinv" style="color:#334155">R$ 0,00</strong></div>
+      <div class="ritem"><span>🚀 Total em Juros</span><strong id="tjur" style="color:#16a34a">R$ 0,00</strong></div>
     </div>
   </div>
   <div class="card">
-    <h2>🎨 Gráficos e Cores Personalizáveis</h2>
-    <div class="form-group">
+    <h2>🎨 Gráficos e Cores</h2>
+    <div class="fg">
       <label>Modelo de Gráfico</label>
-      <select id="tipoGrafico" onchange="calcular()">
-        <option value="area">📉 Linha com Área Preenchida</option>
-        <option value="line">📈 Linha Simples (Traço Limpo)</option>
-        <option value="bar">📊 Barras Empilhadas (Investido + Juros)</option>
-        <option value="donut">🍩 Rosca / Pizza (Proporção Final)</option>
+      <select id="tgraf" onchange="calc()">
+        <option value="area">📉 Linha com Área</option>
+        <option value="line">📈 Linha Simples</option>
+        <option value="bar">📊 Barras Empilhadas</option>
+        <option value="donut">🍩 Rosca / Pizza</option>
       </select>
     </div>
-    <label>Paletas Rápidas</label>
-    <div class="paletas">
-      <button type="button" class="paleta-btn" onclick="aplicarPaleta('#2563eb','#64748b','#16a34a','#ffffff')">🔵 Padrão</button>
-      <button type="button" class="paleta-btn" onclick="aplicarPaleta('#059669','#94a3b8','#f59e0b','#ffffff')">🟢 Esmeralda</button>
-      <button type="button" class="paleta-btn" onclick="aplicarPaleta('#820ad1','#a8a29e','#10b981','#ffffff')">🟣 Roxo</button>
-      <button type="button" class="paleta-btn" onclick="aplicarPaleta('#38bdf8','#94a3b8','#4ade80','#0f172a')">🌙 Modo Escuro</button>
-      <button type="button" class="paleta-btn" onclick="aplicarPaleta('#e11d48','#64748b','#fb923c','#fff1f2')">🌸 Coral</button>
+    <div class="pal">
+      <button type="button" class="pbtn" onclick="pal('#2563eb','#64748b','#16a34a','#ffffff')">🔵 Padrão</button>
+      <button type="button" class="pbtn" onclick="pal('#059669','#94a3b8','#f59e0b','#ffffff')">🟢 Esmeralda</button>
+      <button type="button" class="pbtn" onclick="pal('#820ad1','#a8a29e','#10b981','#ffffff')">🟣 Roxo</button>
+      <button type="button" class="pbtn" onclick="pal('#38bdf8','#94a3b8','#4ade80','#0f172a')">🌙 Escuro</button>
     </div>
-    <div class="grid-2 form-group">
-      <div>
-        <label>Linha / Total Acumulado</label>
-        <input type="color" id="corTotal" value="#2563eb" class="color-picker" onchange="calcular()">
-      </div>
-      <div>
-        <label>Valor Investido</label>
-        <input type="color" id="corInvestido" value="#64748b" class="color-picker" onchange="calcular()">
-      </div>
-      <div>
-        <label>Juros Ganhos (Barras/Pizza)</label>
-        <input type="color" id="corJuros" value="#16a34a" class="color-picker" onchange="calcular()">
-      </div>
-      <div>
-        <label>Fundo do Gráfico</label>
-        <input type="color" id="corFundo" value="#ffffff" class="color-picker" onchange="calcular()">
-      </div>
+    <div class="g2 fg">
+      <div><label>Total Acumulado</label><input type="color" id="ctot" value="#2563eb" class="cp" onchange="calc()"></div>
+      <div><label>Valor Investido</label><input type="color" id="cinv" value="#64748b" class="cp" onchange="calc()"></div>
+      <div><label>Juros Ganhos</label><input type="color" id="cjur" value="#16a34a" class="cp" onchange="calc()"></div>
+      <div><label>Fundo Gráfico</label><input type="color" id="cfun" value="#ffffff" class="cp" onchange="calc()"></div>
     </div>
-    <div class="tooltip-box" id="tooltipBox">
-      <div><span>👆 Arraste no gráfico</span><strong id="ttMes">Mês Final</strong></div>
-      <div><span>Total Acumulado</span><strong id="ttTotal" style="color:#2563eb">R$ 0,00</strong></div>
-      <div><span>Investido</span><strong id="ttInv">R$ 0,00</strong></div>
-      <div><span>Juros</span><strong id="ttJuros" style="color:#16a34a">R$ 0,00</strong></div>
+    <div class="tt">
+      <div><span>👆 Arraste no gráfico</span><strong id="ttm">Mês Final</strong></div>
+      <div><span>Total</span><strong id="ttt" style="color:#2563eb">R$ 0,00</strong></div>
+      <div><span>Investido</span><strong id="tti">R$ 0,00</strong></div>
+      <div><span>Juros</span><strong id="ttj" style="color:#16a34a">R$ 0,00</strong></div>
     </div>
-    <div class="canvas-container" id="canvasBox" style="background:#ffffff">
-      <canvas id="grafico" width="600" height="330"></canvas>
-    </div>
-    <div class="legenda" id="legendaBox"></div>
+    <div class="cbox" id="cbox"><canvas id="graf" width="600" height="320"></canvas></div>
+    <div class="leg" id="leg"></div>
   </div>
   <div class="card">
     <h2>📋 Evolução Mês a Mês</h2>
-    <div class="table-wrapper">
-      <table>
-        <thead>
-          <tr><th>Mês</th><th>Aporte</th><th>Juros</th><th>Total</th></tr>
-        </thead>
-        <tbody id="tabelaCorpo"></tbody>
-      </table>
-    </div>
+    <div class="tw"><table><thead><tr><th>Mês</th><th>Aporte</th><th>Juros</th><th>Total</th></tr></thead><tbody id="tb"></tbody></table></div>
   </div>
 </div>
 <script>
-  var nomesMeses = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
-  var estadoGrafico = { total: [], inv: [], inicial: 0, aportes: 0, juros: 0, idxAtivo: -1 };
-  function aplicarPaleta(cTotal, cInv, cJuros, cFundo) {
-    document.getElementById('corTotal').value = cTotal;
-    document.getElementById('corInvestido').value = cInv;
-    document.getElementById('corJuros').value = cJuros;
-    document.getElementById('corFundo').value = cFundo;
-    calcular();
+var nm=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+var st={t:[],i:[],ini:0,ap:0,ju:0,idx:0};
+function pal(a,b,c,d){
+  document.getElementById('ctot').value=a;
+  document.getElementById('cinv').value=b;
+  document.getElementById('cjur').value=c;
+  document.getElementById('cfun').value=d;
+  calc();
+}
+function fm(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
+function leg(el,c,tx){
+  var s=document.createElement('span'),i=document.createElement('i');
+  i.className='dot';i.style.background=c;
+  s.appendChild(i);s.appendChild(document.createTextNode(tx));el.appendChild(s);
+}
+function updTT(k){
+  if(k<0||k>=st.t.length)return;
+  document.getElementById('ttm').innerText=k===0?'Início (Mês 0)':'Mês '+k+' ('+nm[(k-1)%12]+')';
+  document.getElementById('ttt').innerText=fm(st.t[k]);
+  document.getElementById('ttt').style.color=document.getElementById('ctot').value;
+  document.getElementById('tti').innerText=fm(st.i[k]);
+  document.getElementById('ttj').innerText=fm(st.t[k]-st.i[k]);
+}
+function calc(){
+  var ini=parseFloat(document.getElementById('ini').value)||0;
+  var men=parseFloat(document.getElementById('men').value)||0;
+  var tax=(parseFloat(document.getElementById('tax').value)||0)/100;
+  var per=parseInt(document.getElementById('per').value)||1;
+  if(document.getElementById('ttax').value==='a')tax=Math.pow(1+tax,1/12)-1;
+  if(document.getElementById('uper').value==='a')per*=12;
+  var ap=[];
+  for(var j=1;j<=12;j++){var v=document.getElementById('m'+j).value;ap.push(v!==''?parseFloat(v):null);}
+  var s=ini,iv=ini,dt=[ini],di=[ini],tb=document.getElementById('tb');
+  tb.innerHTML='';
+  for(var m=1;m<=per;m++){
+    var ix=(m-1)%12,am=ap[ix]!==null?ap[ix]:men,jm=s*tax;
+    s+=jm+am;iv+=am;dt.push(s);di.push(iv);
+    var tr=document.createElement('tr');
+    var c1=document.createElement('td');c1.textContent=m+' ('+nm[ix]+')';
+    var c2=document.createElement('td');c2.textContent=fm(am);
+    var c3=document.createElement('td');c3.textContent=fm(jm);
+    var c4=document.createElement('td');var b=document.createElement('strong');b.textContent=fm(s);c4.appendChild(b);
+    tr.appendChild(c1);tr.appendChild(c2);tr.appendChild(c3);tr.appendChild(c4);
+    tb.appendChild(tr);
   }
-  function formatarMoeda(valor) {
-    return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  document.getElementById('tfin').innerText=fm(s);
+  document.getElementById('tinv').innerText=fm(iv);
+  document.getElementById('tjur').innerText=fm(s-iv);
+  st={t:dt,i:di,ini:ini,ap:iv-ini,ju:s-iv,idx:dt.length-1};
+  updTT(st.idx);draw();
+}
+function draw(){
+  var c=document.getElementById('graf'),ctx=c.getContext('2d'),tp=document.getElementById('tgraf').value;
+  var ct=document.getElementById('ctot').value,ci=document.getElementById('cinv').value,cj=document.getElementById('cjur').value,cf=document.getElementById('cfun').value;
+  var lg=document.getElementById('leg');
+  document.getElementById('cbox').style.background=cf;lg.innerHTML='';
+  var esc=cf==='#0f172a',ctxt=esc?'#cbd5e1':'#64748b',cgrd=esc?'#334155':'#e2e8f0',w=c.width,h=c.height;
+  ctx.clearRect(0,0,w,h);
+  if(tp==='donut'){
+    var tot=Math.max(st.ini+st.ap+st.ju,1),ft=[{l:'Inicial',v:st.ini,c:ct},{l:'Aportes',v:st.ap,c:ci},{l:'Juros',v:st.ju,c:cj}],ang=-Math.PI/2;
+    ft.forEach(function(f){
+      if(f.v>0){
+        var a=(f.v/tot)*Math.PI*2;ctx.beginPath();ctx.arc(w/2,h/2,120,ang,ang+a);ctx.arc(w/2,h/2,65,ang+a,ang,true);
+        ctx.closePath();ctx.fillStyle=f.c;ctx.fill();ang+=a;
+      }
+      leg(lg,f.c,f.l+' ('+Math.round(f.v/tot*100)+'%)');
+    });
+    ctx.fillStyle=esc?'#fff':'#1e293b';ctx.font='bold 15px sans-serif';ctx.textAlign='center';
+    ctx.fillText('Total Final',w/2,h/2-5);ctx.fillText(fm(st.ini+st.ap+st.ju),w/2,h/2+15);
+    return;
   }
-  function addLegenda(container, cor, texto) {
-    var item = document.createElement('span');
-    item.className = 'legenda-item';
-    var dot = document.createElement('i');
-    dot.className = 'bolinha';
-    dot.style.background = cor;
-    item.appendChild(dot);
-    item.appendChild(document.createTextNode(' ' + texto));
-    container.appendChild(item);
+  var pL=75,pR=18,pT=18,pB=32,aW=w-pL-pR,aH=h-pT-pB,mx=Math.max.apply(null,st.t.concat([10])),n=st.t.length;
+  ctx.strokeStyle=cgrd;ctx.fillStyle=ctxt;ctx.font='12px sans-serif';ctx.textAlign='right';
+  for(var i=0;i<=4;i++){
+    var y=pT+aH*i/4;ctx.beginPath();ctx.moveTo(pL,y);ctx.lineTo(w-pR,y);ctx.stroke();
+    ctx.fillText('R$ '+Math.round(mx*(1-i/4)).toLocaleString('pt-BR'),pL-6,y+4);
   }
-  function atualizarPainelToque(idx) {
-    if (idx < 0 || idx >= estadoGrafico.total.length) return;
-    var mesTexto = idx === 0 ? 'Início (Mês 0)' : 'Mês ' + idx + ' (' + nomesMeses[(idx - 1) % 12] + ')';
-    var tot = estadoGrafico.total[idx];
-    var inv = estadoGrafico.inv[idx];
-    document.getElementById('ttMes').innerText = mesTexto;
-    document.getElementById('ttTotal').innerText = formatarMoeda(tot);
-    document.getElementById('ttTotal').style.color = document.getElementById('corTotal').value;
-    document.getElementById('ttInv').innerText = formatarMoeda(inv);
-    document.getElementById('ttJuros').innerText = formatarMoeda(tot - inv);
+  ctx.textAlign='center';var px=Math.max(1,Math.floor((n-1)/5));
+  for(var i=0;i<n;i+=px){ctx.fillText('M'+i,pL+aW*i/Math.max(1,n-1),h-10);}
+  if(tp==='bar'){
+    var wg=aW/n,wb=Math.max(3,wg*0.68);
+    for(var i=0;i<n;i++){
+      var x=pL+i*wg+(wg-wb)/2,hi=(st.i[i]/mx)*aH,hj=((st.t[i]-st.i[i])/mx)*aH;
+      ctx.fillStyle=ci;ctx.fillRect(x,pT+aH-hi,wb,hi);ctx.fillStyle=cj;ctx.fillRect(x,pT+aH-hi-hj,wb,hj);
+    }
+    var xs=pL+st.idx*wg+wg/2;ctx.strokeStyle=esc?'#fff':'#0f172a';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(xs,pT);ctx.lineTo(xs,pT+aH);ctx.stroke();
+    leg(lg,ci,'Investido');leg(lg,cj,'Juros');
+  }else{
+    if(tp==='area'){
+      ctx.beginPath();ctx.moveTo(pL,pT+aH);
+      for(var i=0;i<n;i++)ctx.lineTo(pL+aW*i/Math.max(1,n-1),pT+aH-(st.t[i]/mx)*aH);
+      ctx.lineTo(pL+aW,pT+aH);ctx.closePath();ctx.fillStyle=ct+'28';ctx.fill();
+    }
+    ctx.beginPath();for(var i=0;i<n;i++){var x=pL+aW*i/Math.max(1,n-1),y=pT+aH-(st.t[i]/mx)*aH;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+    ctx.strokeStyle=ct;ctx.lineWidth=3.5;ctx.stroke();
+    ctx.beginPath();for(var i=0;i<n;i++){var x=pL+aW*i/Math.max(1,n-1),y=pT+aH-(st.i[i]/mx)*aH;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+    ctx.strokeStyle=ci;ctx.lineWidth=2.5;ctx.stroke();
+    var xp=pL+aW*st.idx/Math.max(1,n-1),yt=pT+aH-(st.t[st.idx]/mx)*aH,yi=pT+aH-(st.i[st.idx]/mx)*aH;
+    ctx.strokeStyle=esc?'#94a3b8':'#475569';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(xp,pT);ctx.lineTo(xp,pT+aH);ctx.stroke();
+    ctx.fillStyle=ct;ctx.beginPath();ctx.arc(xp,yt,6,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=ci;ctx.beginPath();ctx.arc(xp,yi,5,0,Math.PI*2);ctx.fill();
+    leg(lg,ct,'Total');leg(lg,ci,'Investido');
   }
-  function calcular() {
-    var inicial = parseFloat(document.getElementById('inicial').value) || 0;
-    var mensalPadrao = parseFloat(document.getElementById('mensal').value) || 0;
-    var taxa = (parseFloat(document.getElementById('taxa').value) || 0) / 100;
-    var tipoTaxa = document.getElementById('tipoTaxa').value;
-    var periodo = parseInt(document.getElementById('periodo').value) || 0;
-    var unidadePeriodo = document.getElementById('unidadePeriodo').value;
-    if (tipoTaxa === 'anual') taxa = Math.pow(1 + taxa, 1 / 12) - 1;
-    if (unidadePeriodo === 'anos') periodo = periodo * 12;
-    if (periodo < 1) periodo = 1;
-    var aportesPers = [];
-    for (var i = 0; i < 12; i++) {
-      var val = document.getElementById('m' + (i + 1)).value;
-      aportesPers.push(val !== '' ? parseFloat(val) : null);
-    }
-    var saldo = inicial;
-    var investido = inicial;
-    var dadosTotal = [inicial];
-    var dadosInvestido = [inicial];
-    var tabela = document.getElementById('tabelaCorpo');
-    tabela.innerHTML = '';
-    for (var m = 1; m <= periodo; m++) {
-      var idx = (m - 1) % 12;
-      var aporteMes = aportesPers[idx] !== null ? aportesPers[idx] : mensalPadrao;
-      var jurosMes = saldo * taxa;
-      saldo += jurosMes + aporteMes;
-      investido += aporteMes;
-      dadosTotal.push(saldo);
-      dadosInvestido.push(investido);
-      var tr = document.createElement('tr');
-      var td1 = document.createElement('td');
-      td1.textContent = m + ' (' + nomesMeses[idx] + ')';
-      var td2 = document.createElement('td');
-      td2.textContent = formatarMoeda(aporteMes);
-      var td3 = document.createElement('td');
-      td3.textContent = formatarMoeda(jurosMes);
-      var td4 = document.createElement('td');
-      var b = document.createElement('strong');
-      b.textContent = formatarMoeda(saldo);
-      td4.appendChild(b);
-      tr.appendChild(td1);
-      tr.appendChild(td2);
-      tr.appendChild(td3);
-      tr.appendChild(td4);
-      tabela.appendChild(tr);
-    }
-    var totalJuros = saldo - investido;
-    document.getElementById('totalFinal').innerText = formatarMoeda(saldo);
-    document.getElementById('totalInvestido').innerText = formatarMoeda(investido);
-    document.getElementById('totalJuros').innerText = formatarMoeda(totalJuros);
-    estadoGrafico = { total: dadosTotal, inv: dadosInvestido, inicial: inicial, aportes: investido - inicial, juros: totalJuros, idxAtivo: dadosTotal.length - 1 };
-    atualizarPainelToque(estadoGrafico.idxAtivo);
-    desenharGrafico();
-  }
-  function desenharGrafico() {
-    var dadosTotal = estadoGrafico.total;
-    var dadosInvestido = estadoGrafico.inv;
-    var vInicial = estadoGrafico.inicial;
-    var vAportes = estadoGrafico.aportes;
-    var vJuros = estadoGrafico.juros;
-    var idxAtivo = estadoGrafico.idxAtivo;
-    var canvas = document.getElementById('grafico');
-    var ctx = canvas.getContext('2d');
-    var tipo = document.getElementById('tipoGrafico').value;
-    var corTotal = document.getElementById('corTotal').value;
-    var corInv = document.getElementById('corInvestido').value;
-    var corJuros = document.getElementById('corJuros').value;
-    var corFundo = document.getElementById('corFundo').value;
-    document.getElementById('canvasBox').style.background = corFundo;
-    var isEscuro = corFundo.toLowerCase() === '#0f172a' || corFundo.toLowerCase() === '#000000';
-    var corTexto = isEscuro ? '#cbd5e1' : '#64748b';
-    var corGrade = isEscuro ? '#334155' : '#e2e8f0';
-    var w = canvas.width, h = canvas.height;
-    ctx.clearRect(0, 0, w, h);
-    var legenda = document.getElementById('legendaBox');
-    legenda.innerHTML = '';
-    if (tipo === 'donut') {
-      var totalGeral = Math.max(vInicial + vAportes + vJuros, 1);
-      var fatias = [
-        { label: 'Inicial', valor: vInicial, cor: corTotal },
-        { label: 'Aportes', valor: vAportes, cor: corInv },
-        { label: 'Juros', valor: vJuros, cor: corJuros }
-      ];
-      var cx = w / 2, cy = h / 2, raioExt = 125, raioInt = 68;
-      var angulo = -Math.PI / 2;
-      for (var k = 0; k < fatias.length; k++) {
-        var f = fatias[k];
-        if (f.valor > 0) {
-          var angFatia = (f.valor / totalGeral) * Math.PI * 2;
-          ctx.beginPath();
-          ctx.arc(cx, cy, raioExt, angulo, angulo + angFatia);
-          ctx.arc(cx, cy, raioInt, angulo + angFatia, angulo, true);
-          ctx.closePath();
-          ctx.fillStyle = f.cor;
-          ctx.fill();
-          angulo += angFatia;
-        }
-        addLegenda(legenda, f.cor, f.label + ' (' + Math.round((f.valor / totalGeral) * 100) + '%)');
-      }
-      ctx.fillStyle = isEscuro ? '#ffffff' : '#1e293b';
-      ctx.font = 'bold 16px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('Total Final', cx, cy - 6);
-      ctx.font = 'bold 15px sans-serif';
-      ctx.fillText(formatarMoeda(vInicial + vAportes + vJuros), cx, cy + 16);
-      return;
-    }
-    var padL = 78, padR = 20, padT = 20, padB = 35;
-    var areaW = w - padL - padR, areaH = h - padT - padB;
-    var maxVal = Math.max.apply(null, dadosTotal.concat([10]));
-    var totalPontos = dadosTotal.length;
-    ctx.strokeStyle = corGrade;
-    ctx.fillStyle = corTexto;
-    ctx.font = '13px sans-serif';
-    ctx.textAlign = 'right';
-    for (var i = 0; i <= 4; i++) {
-      var y = padT + (areaH * i) / 4;
-      var val = maxVal * (1 - i / 4);
-      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
-      ctx.fillText('R$ ' + Math.round(val).toLocaleString('pt-BR'), padL - 8, y + 4);
-    }
-    ctx.textAlign = 'center';
-    var passoX = Math.max(1, Math.floor((totalPontos - 1) / 5));
-    for (var i = 0; i < totalPontos; i += passoX) {
-      var x = padL + (areaW * i) / Math.max(1, totalPontos - 1);
-      ctx.fillText('M' + i, x, h - 10);
-    }
-    if (tipo === 'bar') {
-      var larguraGrupo = areaW / totalPontos;
-      var larguraBarra = Math.max(3, larguraGrupo * 0.68);
-      for (var i = 0; i < totalPontos; i++) {
-        var x = padL + i * larguraGrupo + (larguraGrupo - larguraBarra) / 2;
-        var hInv = (dadosInvestido[i] / maxVal) * areaH;
-        var hJuros = ((dadosTotal[i] - dadosInvestido[i]) / maxVal) * areaH;
-        ctx.fillStyle = corInv;
-        ctx.fillRect(x, padT + areaH - hInv, larguraBarra, hInv);
-        ctx.fillStyle = corJuros;
-        ctx.fillRect(x, padT + areaH - hInv - hJuros, larguraBarra, hJuros);
-      }
-      if (idxAtivo >= 0 && idxAtivo < totalPontos) {
-        var xSel = padL + idxAtivo * larguraGrupo + larguraGrupo / 2;
-        ctx.strokeStyle = isEscuro ? '#ffffff' : '#0f172a';
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(xSel, padT); ctx.lineTo(xSel, padT + areaH); ctx.stroke();
-      }
-      addLegenda(legenda, corInv, 'Total Investido');
-      addLegenda(legenda, corJuros, 'Juros Ganhos');
-    } else {
-      if (tipo === 'area') {
-        ctx.beginPath();
-        ctx.moveTo(padL, padT + areaH);
-        for (var i = 0; i < totalPontos; i++) {
-          var x = padL + (areaW * i) / Math.max(1, totalPontos - 1);
-          var y = padT + areaH - (dadosTotal[i] / maxVal) * areaH;
-          ctx.lineTo(x, y);
-        }
-        ctx.lineTo(padL + areaW, padT + areaH);
-        ctx.closePath();
-        ctx.fillStyle = corTotal + '28';
-        ctx.fill();
-      }
-      ctx.beginPath();
-      for (var i = 0; i < totalPontos; i++) {
-        var x = padL + (areaW * i) / Math.max(1, totalPontos - 1);
-        var y = padT + areaH - (dadosTotal[i] / maxVal) * areaH;
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = corTotal;
-      ctx.lineWidth = 3.5;
-      ctx.stroke();
-      ctx.beginPath();
-      for (var i = 0; i < totalPontos; i++) {
-        var x = padL + (areaW * i) / Math.max(1, totalPontos - 1);
-        var y = padT + areaH - (dadosInvestido[i] / maxVal) * areaH;
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = corInv;
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
+}
+function touchG(cx){
+  if(document.getElementById('tgraf').value==='donut'||!st.t.length)return;
+  var r=document.getElementById('graf').getBoundingClientRect(),xr=((cx-r.left)/r.width)*600,p=Math.max(0,Math.min(1,(xr-75)/507));
+  st.idx=Math.round(p*(st.t.length-1));updTT(st.idx);draw();
+}
+var cv=document.getElementById('graf');
+cv.addEventListener('touchstart',function(e){touchG(e.touches.item(0).clientX);},{passive:true});
+cv.addEventListener('touchmove',function(e){touchG(e.touches.item(0).clientX);},{passive:true});
+cv.addEventListener('mousemove',function(e){touchG(e.clientX);});
+calc();
+</script>
+</body>
+</html>
