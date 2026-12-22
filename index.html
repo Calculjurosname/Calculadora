@@ -269,7 +269,7 @@ function draw(){
     for(var i=1;i<n;i++){
       var jM=st.t[i]-st.t[i-1]-(st.i[i]-st.i[i-1]);
       var aM=st.i[i]-st.i[i-1];
-      if(jM>mxS)mxS=jM;if(aM>mxS)mxS=aM;
+         if(jM+aM>mxS)mxS=jM+aM;
     }
     ctx.clearRect(0,0,w,h);lg.innerHTML='';ctx.strokeStyle=cgrd;ctx.fillStyle=ctxt;ctx.font='12px sans-serif';ctx.textAlign='right';
     for(var i=0;i<=4;i++){var y=pT+aH*i/4;ctx.beginPath();ctx.moveTo(pL,y);ctx.lineTo(w-pR,y);ctx.stroke();ctx.fillText('R$ '+Math.round(mxS*(1-i/4)).toLocaleString('pt-BR'),pL-6,y+4);}
@@ -286,7 +286,10 @@ function draw(){
     }
     ctx.strokeStyle=ci;ctx.lineWidth=2.5;ctx.stroke();
     var xs=pL+st.idx*wg+wg/2;ctx.strokeStyle=esc?'#fff':'#0f172a';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(xs,pT);ctx.lineTo(xs,pT+aH);ctx.stroke();
-    leg(lg,cj,'Juros no Mês');leg(lg,ci,'Seu Aporte no Mês');
+     ctx.save();ctx.setLineDash([5,4]);ctx.beginPath();
+ for(var i=1;i<n;i++){var x=pL+i*wg+wg/2,totM=st.t[i]-st.t[i-1],y=pT+aH-(totM/mxS)*aH;i===1?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+ ctx.strokeStyle=ct;ctx.lineWidth=2.5;ctx.stroke();ctx.restore();
+ leg(lg,ct,'Total no Mês');leg(lg,cj,'Juros no Mês');leg(lg,ci,'Seu Aporte no Mês');
     return;
   }
 }
